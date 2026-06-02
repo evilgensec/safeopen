@@ -31,6 +31,14 @@ func unixRelativePathDoesntTraverse(path string) bool {
 	if path == "" {
 		return false
 	}
+
+	// Strip leading slashes so an absolute-looking input is treated as relative
+	// to the base directory, matching the Linux implementation
+	// (canTraverseUnixRelPath). Without this, filepath.Clean("/../x") == "/x"
+	// hides the leading "../", so a traversal such as "/../x" is accepted here
+	// and escapes the base directory in openFileBeneath.
+	path = strings.TrimLeft(path, "/")
+
 	hasDots := false
 	for p := path; p != ""; {
 		var part string
